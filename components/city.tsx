@@ -59,13 +59,21 @@ export default function City({ index }: CityProps) {
   useFrame(() => {
     if (!groupRef.current) return;
 
-    const target = angles[index];
+    let current = groupRef.current.rotation.y;
+    let target = angles[index];
 
-    groupRef.current.rotation.y = THREE.MathUtils.lerp(
-      groupRef.current.rotation.y,
-      target,
-      0.08,
-    );
+    // Normalize both to 0 → 2PI
+    current = THREE.MathUtils.euclideanModulo(current, Math.PI * 2);
+
+    target = THREE.MathUtils.euclideanModulo(target, Math.PI * 2);
+
+    // Shortest path
+    let delta = target - current;
+
+    if (delta > Math.PI) delta -= Math.PI * 2;
+    if (delta < -Math.PI) delta += Math.PI * 2;
+
+    groupRef.current.rotation.y += delta * 0.08;
   });
 
   /* -------------------------------
@@ -96,7 +104,7 @@ export default function City({ index }: CityProps) {
 
     let cameraZ = maxDim / Math.sin(fov / 2);
 
-    cameraZ *=  0.4; // margin
+    cameraZ *= 0.4; // margin
 
     // Set camera
     camera.position.set(0, maxDim * 0.5, cameraZ);
